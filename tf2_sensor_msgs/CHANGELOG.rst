@@ -2,26 +2,19 @@
 Changelog for package tf2_sensor_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.46.5 (2026-10-23)
+0.45.11 (2026-12-07)
+--------------------
+
+* Preserve point cloud layout and ``is_dense`` in Python ``do_transform_cloud`` (`#1010 <https://github.com/ros2/geometry2/issues/1010>`_) (`#1029 <https://github.com/ros2/geometry2/issues/1029>`_)
+* Contributors: Rahul Seervi
+
+0.45.10 (2026-09-15)
+--------------------
+
+0.45.9 (2026-07-28)
 -------------------
 
-0.46.4 (2026-09-15)
--------------------
-* granular rclcpp/rclcpp.hpp and include what you use (`#984 <https://github.com/ros2/geometry2/issues/984>`_)
-* Contributors: Alejandro Hernández Cordero
-
-0.46.3 (2026-07-28)
--------------------
-
-0.46.2 (2026-07-14)
--------------------
-* use C++ 20 in default. (`#953 <https://github.com/ros2/geometry2/issues/953>`_)
-* Contributors: Tomoya Fujita
-
-0.46.1 (2026-06-29)
--------------------
-
-0.46.0 (2026-05-07)
+0.45.8 (2026-07-14)
 -------------------
 
 0.45.7 (2026-04-09)
