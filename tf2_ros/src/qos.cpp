@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2017 Open Source Robotics Foundation, Inc.
+ * Copyright 2026, Open Source Robotics Foundation, Inc.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -10,7 +10,7 @@
  *     * Redistributions in binary form must reproduce the above copyright
  *       notice, this list of conditions and the following disclaimer in the
  *       documentation and/or other materials provided with the distribution.
- *     * Neither the name of the Willow Garage, Inc. nor the names of its
+ *     * Neither the name of the copyright holder. nor the names of its
  *       contributors may be used to endorse or promote products derived from
  *       this software without specific prior written permission.
  *
@@ -27,17 +27,33 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef TF2_ROS__VISIBILITY_CONTROL_H_
-#define TF2_ROS__VISIBILITY_CONTROL_H_
+#include <cstddef>
 
-#define VISIBILITY_CONTROL_HEADER_DEPRECATION This header is obsolete, \
-  please include "tf2_ros/visibility_control.hpp" instead
-#ifdef _MSC_VER
-  #pragma message(VISIBILITY_CONTROL_HEADER_DEPRECATION)
-#else
-  #warning VISIBILITY_CONTROL_HEADER_DEPRECATION
-#endif
+#include "tf2_ros/qos.hpp"
 
-#include <tf2_ros/visibility_control.hpp>
+namespace tf2_ros
+{
 
-#endif  // TF2_ROS__VISIBILITY_CONTROL_H_
+DynamicListenerQoS::DynamicListenerQoS(size_t depth)
+: rclcpp::QoS(depth)
+{
+}
+
+DynamicBroadcasterQoS::DynamicBroadcasterQoS(size_t depth)
+: rclcpp::QoS(depth)
+{
+}
+
+StaticListenerQoS::StaticListenerQoS(size_t depth)
+: rclcpp::QoS(depth)
+{
+  transient_local();
+}
+
+StaticBroadcasterQoS::StaticBroadcasterQoS(size_t depth)
+: rclcpp::QoS(depth)
+{
+  transient_local();
+}
+
+}  // namespace tf2_ros

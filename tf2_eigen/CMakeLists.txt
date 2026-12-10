@@ -1,11 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(tf2_eigen)
 
-# Default to C++17
-if(NOT CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD 17)
-  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-endif()
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic -Wnon-virtual-dtor -Woverloaded-virtual)
 endif()
@@ -40,21 +35,21 @@ install(TARGETS tf2_eigen EXPORT export_tf2_eigen)
 install(DIRECTORY include/ DESTINATION include/${PROJECT_NAME})
 
 if(BUILD_TESTING)
-  find_package(ament_cmake_cppcheck REQUIRED)
   find_package(ament_cmake_cpplint REQUIRED)
   find_package(ament_cmake_lint_cmake REQUIRED)
   find_package(ament_cmake_uncrustify REQUIRED)
 
-  ament_cppcheck(LANGUAGE "c++")
   ament_cpplint()
   ament_lint_cmake()
   ament_uncrustify(LANGUAGE "c++")
 
   find_package(ament_cmake_gtest REQUIRED)
+  find_package(ament_cmake_ros_core REQUIRED)
 
   ament_add_gtest(tf2_eigen-test test/tf2_eigen-test.cpp)
   if(TARGET tf2_eigen-test)
     target_link_libraries(tf2_eigen-test
+      ament_cmake_ros_core::ament_ros_defaults
       tf2_eigen
       # Used, but not linked to test tf2_eigen's exports:
       #   Eigen3::Eigen
@@ -69,9 +64,6 @@ ament_export_dependencies(
   Eigen3
   tf2
   tf2_ros)
-
-# Export old-style CMake variables
-ament_export_include_directories("include/${PROJECT_NAME}")
 
 # Export modern CMake targets
 ament_export_targets(export_tf2_eigen)

@@ -2,28 +2,44 @@
 Changelog for package tf2_ros_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.45.12 (2026-12-08)
---------------------
-
-0.45.11 (2026-12-07)
---------------------
-
-* Exit ``StaticTransformListener`` spin thread cleanly on shutdown (`#1011 <https://github.com/ros2/geometry2/issues/1011>`_) (`#1017 <https://github.com/ros2/geometry2/issues/1017>`_)
+0.47.0 (2026-12-09)
+-------------------
+* Spin the listeners' dedicated thread in the node's context (`#1012 <https://github.com/ros2/geometry2/issues/1012>`_)
+  TransformListener and StaticTransformListener built their spin_thread
+  executor on the default context. For a node created in its own context
+  this either raised "Context must be initialized" (default context not
+  initialized) or left the thread spinning after the node's context was
+  shut down. Build the executor on the node's context instead.
+* Exit StaticTransformListener's spin thread cleanly on shutdown (`#1011 <https://github.com/ros2/geometry2/issues/1011>`_)
+  With spin_thread=True, the dedicated thread did not catch the
+  ExternalShutdownException that executor.spin() raises when the context
+  is shut down, so every rclpy.shutdown() (for example on Ctrl-C) printed
+  a traceback from that thread and skipped remove_node(). Catch it as
+  TransformListener already does.
 * Contributors: Rahul Seervi
 
-0.45.10 (2026-09-15)
---------------------
-* Enable RMW isolation for single process tests (backport `#983 <https://github.com/ros2/geometry2/issues/983>`_) (`#985 <https://github.com/ros2/geometry2/issues/985>`_)
-* Contributors: mergify[bot]
-
-0.45.9 (2026-07-28)
+0.46.5 (2026-10-23)
 -------------------
 
-0.45.8 (2026-07-14)
+0.46.4 (2026-09-15)
 -------------------
-* tf2_ros_py: Make node parameter optional in TransformListener (`#935 <https://github.com/ros2/geometry2/issues/935>`_) (`#936 <https://github.com/ros2/geometry2/issues/936>`_)
-* tf2_ros_py: Ignore ExternalShutdownException in background thread (`#930 <https://github.com/ros2/geometry2/issues/930>`_) (`#931 <https://github.com/ros2/geometry2/issues/931>`_)
-* Contributors: mergify[bot]
+* Enable RMW isolation for single process tests (`#983 <https://github.com/ros2/geometry2/issues/983>`_)
+* Contributors: yadunund
+
+0.46.3 (2026-07-28)
+-------------------
+
+0.46.2 (2026-07-14)
+-------------------
+
+0.46.1 (2026-06-29)
+-------------------
+
+0.46.0 (2026-05-07)
+-------------------
+* tf2_ros_py: Make node parameter optional in TransformListener (`#935 <https://github.com/ros2/geometry2/issues/935>`_)
+* tf2_ros_py: Ignore ExternalShutdownException in background thread (`#930 <https://github.com/ros2/geometry2/issues/930>`_)
+* Contributors: Martin Pecka
 
 0.45.7 (2026-04-09)
 -------------------

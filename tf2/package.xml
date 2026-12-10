@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>tf2</name>
-  <version>0.45.12</version>
+  <version>0.47.0</version>
   <description>
     tf2 is the second generation of the transform library, which lets
     the user keep track of multiple coordinate frames over time. tf2
@@ -23,6 +23,7 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>ament_cmake_ros</buildtool_depend>
+  <buildtool_depend>ament_cmake_ros_core</buildtool_depend>
 
   <build_depend>rosidl_runtime_cpp</build_depend>
   <build_export_depend>rosidl_runtime_cpp</build_export_depend>
@@ -36,7 +37,6 @@
   <test_depend>ament_cmake_google_benchmark</test_depend>
   <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>ament_cmake_copyright</test_depend>
-  <test_depend>ament_cmake_cppcheck</test_depend>
   <test_depend>ament_cmake_cpplint</test_depend>
   <test_depend>ament_cmake_lint_cmake</test_depend>
   <test_depend>ament_cmake_uncrustify</test_depend>

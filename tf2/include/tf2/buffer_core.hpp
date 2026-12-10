@@ -44,6 +44,7 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "tf2/LinearMath/Transform.hpp"
@@ -62,12 +63,6 @@ typedef uint64_t TransformableRequestHandle;
 
 class TimeCacheInterface;
 using TimeCacheInterfacePtr = std::shared_ptr<TimeCacheInterface>;
-
-enum TransformableResult
-{
-  TransformAvailable,
-  TransformFailure,
-};
 
 //!< The default amount of time to cache data in seconds
 static constexpr Duration BUFFER_CORE_DEFAULT_CACHE_TIME = std::chrono::seconds(10);
@@ -244,30 +239,13 @@ public:
   TF2_PUBLIC
   std::string allFramesAsString() const;
 
-  using TransformableCallback = std::function<
-    void (TransformableRequestHandle request_handle, const std::string & target_frame,
-    const std::string & source_frame,
-    TimePoint time, TransformableResult result)>;
-
-  /// \brief Internal use only
-  TF2_PUBLIC
-  TransformableRequestHandle addTransformableRequest(
-    const TransformableCallback & cb,
-    const std::string & target_frame,
-    const std::string & source_frame,
-    TimePoint time);
-  /// \brief Internal use only
-  TF2_PUBLIC
-  void cancelTransformableRequest(TransformableRequestHandle handle);
-
-
   // Tell the buffer that there are multiple threads servicing it.
   // This is useful for derived classes to know if they can block or not.
   TF2_PUBLIC
-  void setUsingDedicatedThread(bool value) {using_dedicated_thread_ = value;}
+  void setUsingDedicatedThread(bool value);
   // Get the state of using_dedicated_thread_
   TF2_PUBLIC
-  bool isUsingDedicatedThread() const {return using_dedicated_thread_;}
+  bool isUsingDedicatedThread() const;
 
 
   /* Backwards compatibility section for tf::Transformer you should not use these
@@ -292,36 +270,23 @@ public:
 
 
   TF2_PUBLIC
-  CompactFrameID _lookupFrameNumber(const std::string & frameid_str) const
-  {
-    return lookupFrameNumber(frameid_str);
-  }
+  CompactFrameID _lookupFrameNumber(const std::string & frameid_str) const;
   TF2_PUBLIC
-  CompactFrameID _lookupOrInsertFrameNumber(const std::string & frameid_str)
-  {
-    return lookupOrInsertFrameNumber(frameid_str);
-  }
+  CompactFrameID _lookupOrInsertFrameNumber(const std::string & frameid_str);
 
   TF2_PUBLIC
   tf2::TF2Error _getLatestCommonTime(
     CompactFrameID target_frame, CompactFrameID source_frame,
-    TimePoint & time, std::string * error_string) const
-  {
-    std::unique_lock<std::mutex> lock(frame_mutex_);
-    return getLatestCommonTime(target_frame, source_frame, time, error_string);
-  }
+    TimePoint & time, std::string * error_string) const;
 
   TF2_PUBLIC
   CompactFrameID _validateFrameId(
     const char * function_name_arg,
-    const std::string & frame_id) const
-  {
-    return validateFrameId(function_name_arg, frame_id);
-  }
+    const std::string & frame_id) const;
 
   /**@brief Get the duration over which this transformer will cache */
   TF2_PUBLIC
-  tf2::Duration getCacheLength() {return cache_time_;}
+  tf2::Duration getCacheLength();
 
   /** \brief Backwards compatibilityA way to see what frames have been cached
    * Useful for debugging
@@ -340,6 +305,45 @@ public:
     const std::string & source_frame, TimePoint source_time,
     const std::string & fixed_frame,
     std::vector<std::string> & output) const;
+
+protected:
+  /// \brief Internal use only: the outcome of a transformable request.
+  struct TransformableRequestResult
+  {
+    /// Whether the transform is available.
+    bool available{false};
+    /// The transform, if available is true.
+    geometry_msgs::msg::TransformStamped transform;
+    /// Why the transform will never be available, if available is false.
+    std::string error;
+  };
+
+  /// \brief Internal use only
+  using TransformableCallback = std::function<
+    void (TransformableRequestHandle request_handle, const TransformableRequestResult & result)>;
+
+  /// \brief Internal use only
+  /**
+   * Request a transform, and be notified once it becomes available or can never be available.
+   *
+   * The transform is looked up at the same time that its availability is determined, so it is
+   * consistent even if the buffer is modified concurrently.
+   *
+   * If the outcome can be decided immediately, it is returned and the callback is never called.
+   * Otherwise, the request is queued and its handle is returned.  The callback is then called
+   * exactly once, from whichever thread calls setTransform(), unless the request is cancelled
+   * first.  The callback is called without any of the buffer's locks held.
+   */
+  TF2_PUBLIC
+  std::variant<TransformableRequestHandle, TransformableRequestResult> addTransformableRequest(
+    const TransformableCallback & cb,
+    const std::string & target_frame,
+    const std::string & source_frame,
+    TimePoint time);
+
+  /// \brief Internal use only
+  TF2_PUBLIC
+  void cancelTransformableRequest(TransformableRequestHandle handle);
 
 private:
   /******************** Internal Storage ****************/
@@ -407,6 +411,18 @@ private:
     const std::string & target_frame, const std::string & source_frame,
     const TimePoint & time_in, tf2::Vector3 & origin_out, tf2::Quaternion & rotation_out,
     TimePoint & time_out) const;
+
+  // Expects the caller to hold frame_mutex_.
+  tf2::TF2Error lookupTransformNoLock(
+    CompactFrameID target_id, CompactFrameID source_id,
+    const TimePoint & time_in, tf2::Vector3 & origin_out, tf2::Quaternion & rotation_out,
+    TimePoint & time_out, std::string * error_string) const;
+
+  // Expects the caller to hold frame_mutex_.
+  bool tryLookupTransformNoLock(
+    CompactFrameID target_id, CompactFrameID source_id, const TimePoint & time,
+    const std::string & target_frame, const std::string & source_frame,
+    geometry_msgs::msg::TransformStamped & transform_out) const;
 
   void lookupTransformImpl(
     const std::string & target_frame, const TimePoint & target_time,
@@ -478,6 +494,11 @@ private:
 
   // Actual implementation to walk the transform tree and find out if a transform exists.
   bool canTransformInternal(
+    CompactFrameID target_id, CompactFrameID source_id,
+    const TimePoint & time, std::string * error_msg) const;
+
+  // Same as canTransformInternal(), but expects the caller to hold frame_mutex_.
+  bool canTransformNoLock(
     CompactFrameID target_id, CompactFrameID source_id,
     const TimePoint & time, std::string * error_msg) const;
 };

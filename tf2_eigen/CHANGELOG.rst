@@ -2,19 +2,37 @@
 Changelog for package tf2_eigen
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.45.12 (2026-12-08)
---------------------
+0.47.0 (2026-12-09)
+-------------------
+* Remove custom ament_cppcheck usage. (`#1005 <https://github.com/ros2/geometry2/issues/1005>`_)
+  ament_cppcheck has been effectively dead since 2022, when it was disabled for
+  the 2.x versions having very long scan times.  We haven't seemed to miss it
+  in the intervening 4 years, so I think it is time to stop using it at all.
+  Remove the custom ament_cppcheck setup in this repository.
+* Contributors: Chris Lalancette
 
-0.45.11 (2026-12-07)
---------------------
+0.46.5 (2026-10-23)
+-------------------
+* Delete old-style ament_export_include_directories() and ament_export_libraries() calls (`#996 <https://github.com/ros2/geometry2//issues/996>`_)
+* Contributors: Francois Gonothi Toure
 
-0.45.10 (2026-09-15)
---------------------
-
-0.45.9 (2026-07-28)
+0.46.4 (2026-09-15)
 -------------------
 
-0.45.8 (2026-07-14)
+0.46.3 (2026-07-28)
+-------------------
+* Removed redundant header in tf2_eigen (`#964 <https://github.com/ros2/geometry2/issues/964>`_)
+* Contributors: Alejandro Hernández Cordero
+
+0.46.2 (2026-07-14)
+-------------------
+* use C++ 20 in default. (`#953 <https://github.com/ros2/geometry2/issues/953>`_)
+* Contributors: Tomoya Fujita
+
+0.46.1 (2026-06-29)
+-------------------
+
+0.46.0 (2026-05-07)
 -------------------
 
 0.45.7 (2026-04-09)

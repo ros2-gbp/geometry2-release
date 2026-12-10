@@ -2,22 +2,40 @@
 Changelog for package tf2_sensor_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-0.45.12 (2026-12-08)
---------------------
+0.47.0 (2026-12-09)
+-------------------
+* Keep the cloud layout in Python do_transform_cloud (`#1010 <https://github.com/ros2/geometry2/issues/1010>`_)
+  create_cloud() lays the points out as one row and marks the cloud as not
+  dense, and for a cloud with only x, y and z fields the transformed
+  coordinates were serialized without the input's per-point padding. So an
+  organized 640x480 cloud came out as 307200x1, is_dense was lost, and a
+  pcl::PointXYZ cloud's point_step went from 16 to 12. The C++ doTransform
+  keeps all of these.
+  Always write the coordinates back into the structured array read from the
+  cloud, and copy height, width and is_dense from the input.
+* Remove unused ROS 1 launch files (`#1018 <https://github.com/ros2/geometry2/issues/1018>`_)
+* Contributors: Alejandro Hernández Cordero, Rahul Seervi
 
-0.45.11 (2026-12-07)
---------------------
-
-* Preserve point cloud layout and ``is_dense`` in Python ``do_transform_cloud`` (`#1010 <https://github.com/ros2/geometry2/issues/1010>`_) (`#1029 <https://github.com/ros2/geometry2/issues/1029>`_)
-* Contributors: Rahul Seervi
-
-0.45.10 (2026-09-15)
---------------------
-
-0.45.9 (2026-07-28)
+0.46.5 (2026-10-23)
 -------------------
 
-0.45.8 (2026-07-14)
+0.46.4 (2026-09-15)
+-------------------
+* granular rclcpp/rclcpp.hpp and include what you use (`#984 <https://github.com/ros2/geometry2/issues/984>`_)
+* Contributors: Alejandro Hernández Cordero
+
+0.46.3 (2026-07-28)
+-------------------
+
+0.46.2 (2026-07-14)
+-------------------
+* use C++ 20 in default. (`#953 <https://github.com/ros2/geometry2/issues/953>`_)
+* Contributors: Tomoya Fujita
+
+0.46.1 (2026-06-29)
+-------------------
+
+0.46.0 (2026-05-07)
 -------------------
 
 0.45.7 (2026-04-09)
