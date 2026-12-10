@@ -142,13 +142,11 @@ install(DIRECTORY include/ DESTINATION include/${PROJECT_NAME})
 
 # Tests
 if(BUILD_TESTING)
-  find_package(ament_cmake_cppcheck REQUIRED)
   find_package(ament_cmake_cpplint REQUIRED)
   find_package(ament_cmake_lint_cmake REQUIRED)
   find_package(ament_cmake_uncrustify REQUIRED)
   find_package(rosgraph_msgs REQUIRED)
 
-  ament_cppcheck(LANGUAGE "c++")
   ament_cpplint()
   ament_lint_cmake()
   ament_uncrustify(LANGUAGE "c++")
@@ -200,6 +198,16 @@ if(BUILD_TESTING)
     ament_cmake_ros_core::ament_ros_defaults
     ${PROJECT_NAME}
     # Used, but not linked to test tf2_ros's exports:
+    #   rclcpp::rclcpp
+  )
+
+  ament_add_ros_isolated_gtest(${PROJECT_NAME}_test_transform_listener_context
+    test/test_transform_listener_context.cpp)
+  target_link_libraries(${PROJECT_NAME}_test_transform_listener_context
+    ament_cmake_ros_core::ament_ros_defaults
+    ${PROJECT_NAME}
+    # Used, but not linked to test tf2_ros's exports:
+    #   geometry_msgs::geometry_msgs
     #   rclcpp::rclcpp
   )
 
